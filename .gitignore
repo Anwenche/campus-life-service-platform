@@ -1,0 +1,16 @@
+target/
+.idea/
+*.iml
+file.log
+logs/
+.DS_Store
+*.log
+*/target/
+*/.idea/
+*.class
+__pycache__/
+*.pyc
+
+# Non-Java course artifacts kept outside this Git practice.
+prai2026-paper/
+otpfloodguard-benchmark/

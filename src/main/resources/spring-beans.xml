@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans https://www.springframework.org/schema/beans/spring-beans.xsd">
+
+  <bean id="xmlUser" class="com.lansq.spring.xml.User">
+    <property name="id" value="666"/>
+    <property name="name" value="西门吹水"/>
+  </bean>
+
+  <bean id="xmlUserDao" class="com.lansq.spring.xml.UserDao"/>
+
+  <bean id="xmlUserService" class="com.lansq.spring.xml.UserService">
+    <constructor-arg ref="xmlUserDao"/>
+  </bean>
+</beans>

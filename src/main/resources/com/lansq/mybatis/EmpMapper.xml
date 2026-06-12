@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lansq.mybatis.EmpMapper">
+  <sql id="EmpColumns">
+    id, name, salary, dept_id
+  </sql>
+
+  <select id="getEmps" resultMap="EmpWithDeptResultMap">
+    select e.id, e.name, e.salary, e.dept_id, d.id dept_id_alias, d.name dept_name
+    from emp e
+    left join dept d on e.dept_id = d.id
+  </select>
+
+  <resultMap id="EmpWithDeptResultMap" type="Emp">
+    <id property="id" column="id"/>
+    <result property="name" column="name"/>
+    <result property="salary" column="salary"/>
+    <result property="deptId" column="dept_id"/>
+    <association property="dept" javaType="Dept">
+      <id property="id" column="dept_id_alias"/>
+      <result property="name" column="dept_name"/>
+    </association>
+  </resultMap>
+
+  <select id="getEmps3" resultMap="EmpWithDeptNestedSelectResultMap">
+    select id, name, salary, dept_id
+    from emp
+  </select>
+
+  <resultMap id="EmpWithDeptNestedSelectResultMap" type="Emp">
+    <id property="id" column="id"/>
+    <result property="name" column="name"/>
+    <result property="salary" column="salary"/>
+    <result property="deptId" column="dept_id"/>
+    <association property="dept" javaType="Dept" column="dept_id" select="findDeptById"/>
+  </resultMap>
+
+  <select id="findDeptById" resultType="Dept">
+    select id, name
+    from dept
+    where id = #{id}
+  </select>
+
+  <resultMap id="EmpResultMap" type="Emp">
+    <id property="id" column="id"/>
+    <result property="name" column="name"/>
+    <result property="salary" column="salary"/>
+    <result property="deptId" column="dept_id"/>
+  </resultMap>
+
+  <select id="queryByMinSalary" resultMap="EmpResultMap" parameterType="EmpQuery">
+    select
+    <include refid="EmpColumns"/>
+    from emp
+    <if test="minSalary != null">
+      where salary &gt;= #{minSalary}
+    </if>
+  </select>
+
+  <select id="queryBySalaryRange" resultMap="EmpResultMap" parameterType="EmpQuery">
+    select
+    <include refid="EmpColumns"/>
+    from emp
+    where 1 = 1
+    <if test="minSalary != null">
+      and salary &gt;= #{minSalary}
+    </if>
+    <if test="maxSalary != null">
+      and salary &lt;= #{maxSalary}
+    </if>
+  </select>
+
+  <select id="queryByDept" resultMap="EmpResultMap" parameterType="EmpQuery">
+    select
+    <include refid="EmpColumns"/>
+    from emp
+    <where>
+      <if test="deptId != null and deptId &gt; 0">
+        dept_id = #{deptId}
+      </if>
+      <if test="deptId != null and deptId &lt;= 0">
+        dept_id is null
+      </if>
+    </where>
+  </select>
+
+  <select id="queryByWhere" resultMap="EmpResultMap" parameterType="EmpQuery">
+    select
+    <include refid="EmpColumns"/>
+    from emp
+    <where>
+      <if test="minSalary != null">
+        and salary &gt;= #{minSalary}
+      </if>
+      <if test="maxSalary != null">
+        and salary &lt;= #{maxSalary}
+      </if>
+      <if test="keyword != null and keyword != ''">
+        and name like concat('%', #{keyword}, '%')
+      </if>
+    </where>
+  </select>
+
+  <update id="updateSelective" parameterType="Emp">
+    update emp
+    <set>
+      <if test="name != null and name != ''">
+        name = #{name},
+      </if>
+      <if test="salary != null">
+        salary = #{salary},
+      </if>
+      <if test="deptId != null">
+        dept_id = #{deptId},
+      </if>
+    </set>
+    where id = #{id}
+  </update>
+
+  <delete id="deleteByIds">
+    delete from emp
+    where id in
+    <foreach collection="ids" item="id" open="(" separator=", " close=")">#{id}</foreach>
+  </delete>
+
+  <insert id="insertBatch">
+    insert into emp (
+    <include refid="EmpColumns"/>
+    )
+    values
+    <foreach collection="emps" item="emp" separator=", ">
+      (#{emp.id}, #{emp.name}, #{emp.salary}, #{emp.deptId})
+    </foreach>
+  </insert>
+</mapper>
