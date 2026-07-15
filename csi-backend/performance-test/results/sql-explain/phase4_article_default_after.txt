@@ -1,0 +1,2 @@
+EXPLAIN
+-> Limit: 10 row(s)  (cost=0.95 rows=7)\n    -> Sort: article.created_at DESC, article.id DESC, limit input to 10 row(s) per chunk  (cost=0.95 rows=7)\n        -> Table scan on article  (cost=0.95 rows=7)\n

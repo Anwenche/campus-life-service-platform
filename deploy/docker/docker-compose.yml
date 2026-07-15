@@ -1,0 +1,44 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: campus-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: change-me
+      MYSQL_DATABASE: csi_employee
+    ports:
+      - "3306:3306"
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+  redis:
+    image: redis:7-alpine
+    container_name: campus-redis
+    ports:
+      - "6379:6379"
+
+  backend:
+    build:
+      context: ../../csi-backend
+      dockerfile: ../deploy/docker/Dockerfile.backend
+    container_name: campus-backend
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      CSI_DB_URL: jdbc:mysql://mysql:3306/csi_employee?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+      CSI_DB_USERNAME: root
+      CSI_DB_PASSWORD: change-me
+      CSI_REDIS_HOST: redis
+      CSI_REDIS_PORT: 6379
+    depends_on:
+      - mysql
+      - redis
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ../../csi-frontend
+      dockerfile: ../deploy/docker/Dockerfile.frontend
+    container_name: campus-frontend
+    depends_on:
+      - backend
+    ports:
+      - "80:80"

@@ -1,0 +1,17 @@
+{
+  "src": [
+    "pages/Index",
+    "pages/Login",
+    "pages/Settings",
+    "pages/Profile",
+    "pages/EditProfile",
+    "pages/SwipeableListItem",
+    "pages/MainTabs",
+    "pages/ComponentReuse",
+    "pages/NavigationDemo",
+    "pages/ArticleList",
+    "pages/Attendance",
+    "pages/CampusService",
+    "pages/CampusOrderList"
+  ]
+}

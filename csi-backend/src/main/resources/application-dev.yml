@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/csi_employee?useSSL=true&serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=UTF-8
+    username: root
+    password: ""
+
+mybatis-plus:
+  configuration:
+    # 开发环境保留 SQL 控制台输出；生产/压测环境不要启用，避免日志 IO 干扰真实性能。
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl

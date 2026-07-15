@@ -1,0 +1,2 @@
+EXPLAIN
+-> Limit: 5 row(s)  (cost=1.2 rows=5)\n    -> Index lookup on article using idx_article_hot (status = 1) (reverse)  (cost=1.2 rows=7)\n

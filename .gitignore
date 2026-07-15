@@ -1,16 +1,65 @@
+# Dependencies
+node_modules/
+*/node_modules/
+oh_modules/
+*/oh_modules/
+
+# Build outputs
+dist/
+*/dist/
 target/
-.idea/
-*.iml
-file.log
-logs/
-.DS_Store
-*.log
 */target/
+build/
+*/build/
+out/
+output/
+
+# IDE and editor
+.idea/
 */.idea/
+.vscode/
+*.iml
+
+# Logs
+logs/
+*/logs/
+*.log
+file.log
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+application-prod.yml
+*/application-prod.yml
+local.properties
+*/local.properties
+
+# Runtime caches
+.cache/
+cache/
+tmp/
+*/tmp/
+.hvigor/
+*/.hvigor/
+dump.rdb
+*.rdb
+
+# Uploads and generated assets
+uploads/
+*/uploads/
+static/uploads/
+*/static/uploads/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Java / Python generated files
 *.class
 __pycache__/
 *.pyc
 
-# Non-Java course artifacts kept outside this Git practice.
+# Course or research artifacts kept outside this Git practice
 prai2026-paper/
 otpfloodguard-benchmark/

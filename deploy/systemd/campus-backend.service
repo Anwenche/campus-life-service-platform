@@ -1,0 +1,16 @@
+[Unit]
+Description=Campus Service Backend
+After=network.target mysql.service redis.service
+
+[Service]
+Type=simple
+User=campus
+WorkingDirectory=/opt/campus-service/backend
+Environment="SPRING_PROFILES_ACTIVE=prod"
+EnvironmentFile=-/etc/campus-service/campus-service.env
+ExecStart=/usr/bin/java -jar /opt/campus-service/backend/campus-backend.jar
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

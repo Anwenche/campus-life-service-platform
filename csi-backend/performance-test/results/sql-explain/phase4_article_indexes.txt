@@ -1,0 +1,13 @@
+Table	Non_unique	Key_name	Seq_in_index	Column_name	Collation	Cardinality	Sub_part	Packed	Null	Index_type	Comment	Index_comment	Visible	Expression
+article	0	PRIMARY	1	id	A	7	NULL	NULL		BTREE			YES	NULL
+article	1	idx_author_id	1	author_id	A	3	NULL	NULL		BTREE			YES	NULL
+article	1	idx_category_id	1	category_id	A	5	NULL	NULL	YES	BTREE			YES	NULL
+article	1	idx_status	1	status	A	1	NULL	NULL	YES	BTREE			YES	NULL
+article	1	idx_article_status_time	1	status	A	1	NULL	NULL	YES	BTREE			YES	NULL
+article	1	idx_article_status_time	2	created_at	A	7	NULL	NULL	YES	BTREE			YES	NULL
+article	1	idx_article_status_time	3	id	A	7	NULL	NULL		BTREE			YES	NULL
+article	1	idx_article_hot	1	status	A	1	NULL	NULL	YES	BTREE			YES	NULL
+article	1	idx_article_hot	2	view_count	A	7	NULL	NULL	YES	BTREE			YES	NULL
+article	1	idx_article_hot	3	like_count	A	7	NULL	NULL	YES	BTREE			YES	NULL
+article	1	idx_article_created_id	1	created_at	A	7	NULL	NULL	YES	BTREE			YES	NULL
+article	1	idx_article_created_id	2	id	A	7	NULL	NULL		BTREE			YES	NULL

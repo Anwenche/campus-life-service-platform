@@ -1,0 +1,26 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">Campus Service Hub Logo</title>
+  <desc id="desc">A flat blue-green campus service logo with a campus building, route nodes, and a service check mark.</desc>
+  <defs>
+    <linearGradient id="brandGradient" x1="80" y1="64" x2="432" y2="448" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#20C9B7"/>
+      <stop offset="0.56" stop-color="#18A999"/>
+      <stop offset="1" stop-color="#2F80ED"/>
+    </linearGradient>
+    <filter id="softShadow" x="40" y="44" width="432" height="432" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#0F766E" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect x="64" y="64" width="384" height="384" rx="112" fill="url(#brandGradient)" filter="url(#softShadow)"/>
+  <path d="M152 224L256 154L360 224H152Z" fill="white"/>
+  <rect x="176" y="230" width="160" height="30" rx="15" fill="white"/>
+  <rect x="164" y="336" width="184" height="30" rx="15" fill="white"/>
+  <rect x="190" y="272" width="28" height="54" rx="10" fill="white"/>
+  <rect x="242" y="272" width="28" height="54" rx="10" fill="white"/>
+  <rect x="294" y="272" width="28" height="54" rx="10" fill="white"/>
+  <path d="M142 302C171 282 196 282 225 302C253 322 278 322 306 302C329 286 350 283 374 292" stroke="#BFF7EE" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="138" cy="304" r="20" fill="#E8FFFA" stroke="#0F766E" stroke-width="8"/>
+  <circle cx="376" cy="292" r="20" fill="#E8FFFA" stroke="#0F766E" stroke-width="8"/>
+  <circle cx="256" cy="304" r="25" fill="#F7FFFD" stroke="#0F766E" stroke-width="8"/>
+  <path d="M244 303L253 313L271 292" stroke="#18A999" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

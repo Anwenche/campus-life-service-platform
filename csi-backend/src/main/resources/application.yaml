@@ -1,20 +1,50 @@
 server:
-  port: 9000
+  port: 8080
 
 spring:
   application:
     name: csi-backend
+  profiles:
+    active: dev  # 默认使用dev环境
   datasource:
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/csi_employee?useSSL=true&serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=UTF-8
-    username: root
-    password: ""
+    # 数据库连接池配置
+    hikari:
+      # 连接池名
+      pool-name: DateHikariCP-csi
+      # 最小空闲连接数
+      minimum-idle: 5
+      # 空闲连接存活最大时间，默认600000（10分钟）
+      idle-timeout: 180000
+      # 连接池的最大连接数，默认10
+      maximum-pool-size: 20
+      # 此属性控制从池返回的连接的默认自动提交行为,默认值：true
+      auto-commit: true
+      # 此属性控制池中连接的最长生命周期，值0表示无限生命周期，默认1800000即30分钟
+      max-lifetime: 1800000
+      # 数据库连接超时时间，默认30000（30秒）
+      connection-timeout: 10000
+      # 校验连接等待时间，避免坏连接拖慢请求
+      validation-timeout: 3000
+      # 测试连接是否可用的查询语句
+      connection-test-query: SELECT 1
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 2s
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+  jackson:
+    time-zone: GMT+8
 
 mybatis-plus:
   #使用全注解，配置xml来处理映射
   #mapper-locations: classpath:mappers/*.xml
   #配置别名
-  #type-aliases-package: com.example.csi.entity
+  #type-aliases-package: com.anwenche.csi.entity
   #global-config:
   #db-config:
   # 主键ID的生成策略 auto,none,input,assign_id,assign_uuid
@@ -31,5 +61,38 @@ mybatis-plus:
     map-underscore-to-camel-case: true
     # 是否开启二级缓存。
     #cache-enabled: true
-    # 这个配置会将执行的sql打印出来，在开发或测试的时候可以用
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+knife4j:
+  enable: true
+  setting:
+    language: zh-CN
+    enable-swagger-models: true
+    enable-document-manage: true
+
+jwt:
+  secret: csi-employee-home-jwt-secret-key-256-bit-secret-key-used-for-jwt
+  expiration: 1d
+
+# 日志
+logging:
+  level:
+    com.anwenche.csi: debug
+
+management:
+  health:
+    redis:
+      enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,homeAsyncExecutor
+  endpoint:
+    health:
+      show-details: when_authorized
+
+app:
+  rate-limit:
+    enabled: true
+    window-seconds: 60
+    home-dashboard-limit: 12000
+    campus-services-limit: 6000
