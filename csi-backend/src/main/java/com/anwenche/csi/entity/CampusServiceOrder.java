@@ -43,4 +43,11 @@ public class CampusServiceOrder {
   private LocalDateTime createdAt;
   @TableField(fill = FieldFill.UPDATE)
   private LocalDateTime updatedAt;
+
+    public void setTotalAmount(double v) {
+    }
+
+    public void setOrderStatus(int i) {
+
+    }
 }

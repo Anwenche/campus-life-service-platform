@@ -6,7 +6,6 @@ import com.anwenche.csi.config.BusinessException;
 import com.anwenche.csi.entity.Employee;
 import com.anwenche.csi.service.EmployeeService;
 import com.anwenche.csi.service.PermissionService;
-import com.anwenche.csi.service.cache.HomeCacheInvalidationService;
 import com.anwenche.csi.util.PageUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -28,7 +27,7 @@ import java.util.List;
 public class EmployeeController {
   private final EmployeeService employeeService;
   private final PermissionService permissionService;
-  private final HomeCacheInvalidationService homeCacheInvalidationService;
+
 
   /**
    * 按照指定条件分页获取校园用户
@@ -120,7 +119,6 @@ public class EmployeeController {
     boolean saved = employeeService.save(employee);
     if(saved){
       permissionService.ensureDefaultRole(employee.getId());
-      homeCacheInvalidationService.evictStatistics();
       return ResponseEntity.ok("保存成功");
     }else{
       return ResponseEntity.ok("保存失败");
@@ -162,7 +160,6 @@ public class EmployeeController {
       throw new BusinessException(HttpStatus.NOT_FOUND.value(), "此校园用户不存在");
     }
     employeeService.removeById(id);
-    homeCacheInvalidationService.evictStatistics();
     return ResponseEntity.ok("删除成功");
   }
 
@@ -176,7 +173,6 @@ public class EmployeeController {
   public ResponseEntity<?> deleteByIds(@RequestBody List<Long> ids, HttpServletRequest request) {
     requireAdmin(request);
     employeeService.removeBatchByIds(ids);
-    homeCacheInvalidationService.evictStatistics();
     return ResponseEntity.ok("批量删除成功");
   }
 
