@@ -1,0 +1,79 @@
+version: '3.8'
+
+# 校园服务平台 - Docker Compose 配置
+# 用于企业环境快速启动，包含 MySQL、Redis 和后端服务
+# 所有敏感信息通过环境变量传递，默认值为演示用途，生产环境请务必修改
+
+services:
+  # ---------- MySQL 数据库 ----------
+  mysql:
+    image: mysql:8.0
+    container_name: campus-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123}       # root 密码，默认演示
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-campus_db}               # 初始数据库名
+      MYSQL_USER: ${MYSQL_USER:-campus}                          # 普通用户
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-campus123}               # 普通用户密码
+    ports:
+      - "3306:3306"                                              # 主机映射，可调整
+    volumes:
+      - mysql-data:/var/lib/mysql                                # 持久化数据
+    networks:
+      - campus-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------- Redis 缓存 ----------
+  redis:
+    image: redis:7-alpine
+    container_name: campus-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data                                         # 持久化数据
+    networks:
+      - campus-network
+    command: redis-server --appendonly yes                       # 开启 AOF 持久化
+
+  # ---------- 后端服务 (Spring Boot) ----------
+  backend:
+    build:
+      context: ./backend                                          # 后端项目目录
+      dockerfile: Dockerfile                                     # 见下方 Dockerfile
+    container_name: campus-backend
+    restart: always
+    depends_on:
+      mysql:
+        condition: service_healthy                               # 等待 MySQL 健康检查通过
+      redis:
+        condition: service_started
+    environment:
+      # 数据库连接（通过环境变量覆盖 application.properties）
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-campus_db}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-campus}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-campus123}
+
+      # Redis 连接
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
+
+      # 其他常用环境变量（按需添加）
+      # SERVER_PORT: 8080
+      # JWT_SECRET: ${JWT_SECRET:-mySecretKey}
+    ports:
+      - "8080:8080"                                              # 后端 API 端口
+    networks:
+      - campus-network
+
+volumes:
+  mysql-data:
+  redis-data:
+
+networks:
+  campus-network:
+    driver: bridge
