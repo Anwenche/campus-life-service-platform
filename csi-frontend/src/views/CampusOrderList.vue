@@ -6,7 +6,7 @@
         <h2>{{ canManageOrders ? '待办订单队列' : '服务进度' }}</h2>
         <p>{{ canManageOrders ? '接单、处理、完成，一张表看清状态。' : '查看需求是否接单、处理中或已完成。' }}</p>
       </div>
-      <el-button type="primary" size="large" @click="router.push('/campus-services')">发布需求</el-button>
+      <el-button type="primary" size="large" @click="router.push('/campus-services')">立即下单</el-button>
     </section>
 
     <el-row :gutter="16" class="stats-row">
@@ -34,7 +34,7 @@
             <el-select v-model="query.status" clearable placeholder="全部状态" style="width: 140px" @change="loadOrders">
               <el-option label="已取消" :value="0" />
               <el-option label="待接单" :value="1" />
-              <el-option label="进行中" :value="2" />
+              <el-option label="配送中" :value="2" />
               <el-option label="已完成" :value="3" />
             </el-select>
             <el-button type="primary" @click="loadOrders">筛选</el-button>
@@ -42,7 +42,15 @@
         </div>
       </template>
 
-      <el-table :data="orders" v-loading="loading" class="order-table" style="width: 100%">
+      <el-empty
+        v-if="!loading && orders.length === 0"
+        description="暂无符合条件的订单"
+        :image-size="120"
+      >
+        <el-button type="primary" @click="resetFilters">清空筛选</el-button>
+      </el-empty>
+
+      <el-table v-else :data="orders" v-loading="loading" class="order-table" style="width: 100%">
         <el-table-column prop="orderNo" label="订单号" min-width="150" />
         <el-table-column label="服务" min-width="170">
           <template #default="{ row }">
@@ -58,7 +66,7 @@
         </el-table-column>
         <el-table-column label="状态" width="110">
           <template #default="{ row }">
-            <el-tag :type="statusTagType(row.status)">{{ row.statusName }}</el-tag>
+            <el-tag :type="statusTagType(row.status)">{{ orderStatusText(row) }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="预约时间" min-width="160">
@@ -68,7 +76,7 @@
           <template #default="{ row }">
             <el-button link type="primary" @click="openDetail(row)">详情</el-button>
             <el-button v-if="canAcceptOrders && row.status === 1" link type="primary" @click="handleOrderStatus(row, 2)">接单</el-button>
-            <el-button v-if="canAcceptOrders && row.status === 2" link type="success" @click="handleOrderStatus(row, 3)">完成</el-button>
+            <el-button v-if="canAcceptOrders && row.status === 2" link type="success" @click="handleOrderStatus(row, 3)">送达</el-button>
             <el-button v-if="canReviewOrder(row)" link type="primary" @click="openReviewDialog(row)">评价</el-button>
             <el-tag v-if="row.reviewed" size="small" type="success">已评价</el-tag>
             <el-button v-if="row.status === 1 && canCancelOrder(row)" link type="danger" @click="handleOrderStatus(row, 0)">取消</el-button>
@@ -91,12 +99,20 @@
       <el-descriptions v-if="selectedOrder" :column="1" border>
         <el-descriptions-item label="订单号">{{ selectedOrder.orderNo }}</el-descriptions-item>
         <el-descriptions-item label="服务项目">{{ selectedOrder.serviceName }} / {{ selectedOrder.serviceCategory }}</el-descriptions-item>
+        <el-descriptions-item label="订单状态">
+          <el-tag :type="statusTagType(selectedOrder.status)">{{ orderStatusText(selectedOrder) }}</el-tag>
+        </el-descriptions-item>
         <el-descriptions-item label="需求标题">{{ selectedOrder.title }}</el-descriptions-item>
         <el-descriptions-item label="需求说明">{{ selectedOrder.description || '-' }}</el-descriptions-item>
         <el-descriptions-item label="取件地点">{{ selectedOrder.pickupAddress || '-' }}</el-descriptions-item>
         <el-descriptions-item label="送达地点">{{ selectedOrder.deliveryAddress || '-' }}</el-descriptions-item>
         <el-descriptions-item label="联系电话">{{ selectedOrder.contactPhone || '-' }}</el-descriptions-item>
         <el-descriptions-item label="预约时间">{{ formatDate(selectedOrder.appointmentTime) }}</el-descriptions-item>
+        <el-descriptions-item label="预计完成">{{ orderPayload(selectedOrder).estimatedArrival || formatDate(selectedOrder.appointmentTime) }}</el-descriptions-item>
+        <el-descriptions-item label="创建时间">{{ formatDate(selectedOrder.createdAt) }}</el-descriptions-item>
+        <el-descriptions-item label="支付方式">{{ orderPayload(selectedOrder).paymentMethod || '微信支付（模拟）' }}</el-descriptions-item>
+        <el-descriptions-item label="配送状态">{{ orderStatusText(selectedOrder) }}</el-descriptions-item>
+        <el-descriptions-item label="服务人员">{{ selectedOrder.assigneeName || '待接单后显示' }}</el-descriptions-item>
         <el-descriptions-item label="备注">{{ selectedOrder.remark || '-' }}</el-descriptions-item>
       </el-descriptions>
     </el-dialog>
@@ -171,9 +187,16 @@ const reviewForm = reactive<Partial<CampusServiceReview>>({
 const statCards = computed(() => [
   { label: '全部订单', value: stats.total, className: '' },
   { label: '待接单', value: stats.pending, className: 'warning' },
-  { label: '进行中', value: stats.processing, className: 'primary' },
+  { label: '配送中', value: stats.processing, className: 'primary' },
   { label: '已完成', value: stats.finished, className: 'success' }
 ])
+
+const resetFilters = () => {
+  query.keyword = ''
+  query.status = undefined
+  query.pageNum = 1
+  loadOrders()
+}
 
 const loadOrders = async () => {
   loading.value = true
@@ -201,7 +224,7 @@ const openDetail = (order: CampusServiceOrder) => {
 
 const handleOrderStatus = async (order: CampusServiceOrder, status: number) => {
   if (!order.id) return
-  const statusText = status === 0 ? '取消' : status === 2 ? '接单' : '完成'
+  const statusText = status === 0 ? '取消' : status === 2 ? '接单' : '确认送达'
   await ElMessageBox.confirm(`确定${statusText}该订单吗？`, '提示', { type: 'warning' })
   await updateCampusOrderStatus(order.id, { status })
   ElMessage.success('订单状态已更新')
@@ -246,6 +269,23 @@ const statusTagType = (status?: number) => {
   if (status === 2) return 'warning'
   if (status === 3) return 'success'
   return 'primary'
+}
+
+const orderStatusText = (order: CampusServiceOrder) => {
+  if (order.status === 0) return '已取消'
+  if (order.status === 2) return '配送中'
+  if (order.status === 3 && !order.reviewed) return '待评价'
+  if (order.status === 3) return '已完成'
+  return order.statusName || '待接单'
+}
+
+const orderPayload = (order: CampusServiceOrder) => {
+  if (!order.servicePayload) return {} as Record<string, any>
+  try {
+    return JSON.parse(order.servicePayload) as Record<string, any>
+  } catch {
+    return {} as Record<string, any>
+  }
 }
 
 const formatDate = (value?: string) => value ? value.replace('T', ' ').slice(0, 16) : '-'
@@ -293,6 +333,15 @@ onMounted(async () => {
   border: 1px solid var(--cs-color-border);
   border-radius: var(--cs-radius-lg);
   box-shadow: var(--cs-shadow-sm);
+}
+
+.stat-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+  box-shadow: var(--cs-shadow-md);
+  transform: translateY(-2px);
 }
 
 .stat-label {
@@ -354,8 +403,27 @@ onMounted(async () => {
     flex-direction: column;
   }
 
+  .page-hero {
+    gap: 18px;
+    padding: 22px 20px;
+  }
+
+  .page-hero h2 {
+    font-size: 26px;
+  }
+
   .toolbar {
     margin-top: 12px;
+  }
+
+  .toolbar :deep(.el-input),
+  .toolbar :deep(.el-select) {
+    width: 100% !important;
+  }
+
+  .pagination {
+    justify-content: center;
+    overflow-x: auto;
   }
 }
 </style>
