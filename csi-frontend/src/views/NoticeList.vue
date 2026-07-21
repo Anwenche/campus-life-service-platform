@@ -1,6 +1,6 @@
 <template>
   <div class="notice-page">
-    <el-card>
+    <el-card class="notice-shell" shadow="never">
       <template #header>
         <div class="page-header">
           <div>
@@ -13,18 +13,28 @@
         </div>
       </template>
 
-      <div class="toolbar">
+      <div class="toolbar-panel">
+        <div class="toolbar-copy">
+          <span class="toolbar-title">公告筛选</span>
+          <span class="toolbar-tip">按内容类型快速查找校园动态</span>
+        </div>
+        <div class="toolbar">
         <el-select v-model="query.type" clearable placeholder="全部类型" style="width: 160px" @change="loadData">
           <el-option label="通知" :value="1" />
           <el-option label="公告" :value="2" />
           <el-option label="新闻" :value="3" />
         </el-select>
+        </div>
       </div>
 
-      <el-table :data="tableData" v-loading="loading" style="width: 100%">
+      <el-empty v-if="!loading && tableData.length === 0" description="暂无符合条件的通知公告" />
+      <el-table v-else :data="tableData" v-loading="loading" style="width: 100%">
         <el-table-column label="标题" min-width="220" show-overflow-tooltip>
           <template #default="{ row }">
-            <el-button link type="primary" @click="router.push(`/notices/${row.id}`)">{{ row.title }}</el-button>
+            <button class="notice-title" type="button" @click="router.push(`/notices/${row.id}`)">
+              <span v-if="row.priority === 3" class="important-dot" aria-hidden="true"></span>
+              {{ row.title }}
+            </button>
           </template>
         </el-table-column>
         <el-table-column label="类型" width="90">
@@ -123,28 +133,157 @@ onMounted(loadData)
 </script>
 
 <style scoped>
+.notice-page {
+  min-width: 0;
+}
+
+.notice-shell {
+  border: 1px solid #e7edf3;
+  border-radius: 18px;
+}
+
+.notice-shell :deep(.el-card__header) {
+  background: linear-gradient(135deg, #f7fbff 0%, #ffffff 70%);
+  border-bottom: 1px solid #edf1f5;
+  padding: 24px 26px;
+}
+
+.notice-shell :deep(.el-card__body) {
+  padding: 22px 26px 26px;
+}
+
 .page-header {
   align-items: center;
   display: flex;
+  gap: 20px;
   justify-content: space-between;
 }
 
 .page-header h2 {
-  font-size: 20px;
+  color: #243442;
+  font-size: 24px;
+  letter-spacing: .02em;
   margin: 0;
 }
 
 .page-header p {
-  color: #909399;
-  margin: 6px 0 0;
+  color: #7b8995;
+  margin: 7px 0 0;
+}
+
+.page-header :deep(.el-button) {
+  border-radius: 10px;
+  min-height: 38px;
+  padding-inline: 18px;
+}
+
+.toolbar-panel {
+  align-items: center;
+  background: #f8fafc;
+  border: 1px solid #e9eef3;
+  border-radius: 14px;
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  padding: 14px 16px;
+}
+
+.toolbar-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.toolbar-title {
+  color: #334553;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.toolbar-tip {
+  color: #8b98a3;
+  font-size: 12px;
 }
 
 .toolbar {
-  margin-bottom: 16px;
+  flex: 0 0 auto;
+}
+
+.notice-shell :deep(.el-table) {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.notice-shell :deep(.el-table th.el-table__cell) {
+  background: #f5f8fb;
+  color: #5d6b76;
+  font-weight: 700;
+}
+
+.notice-shell :deep(.el-table__row) {
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.notice-shell :deep(.el-table__row:hover > td.el-table__cell) {
+  background: #f5faff;
+}
+
+.notice-title {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: #245f8f;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-weight: 650;
+  gap: 8px;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 4px 0;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notice-title:hover {
+  color: #0f7ec2;
+}
+
+.important-dot {
+  background: #f56c6c;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px rgba(245, 108, 108, .12);
+  flex: 0 0 auto;
+  height: 7px;
+  width: 7px;
 }
 
 .pagination {
   justify-content: flex-end;
-  margin-top: 16px;
+  margin-top: 22px;
+}
+
+@media (max-width: 760px) {
+  .notice-shell :deep(.el-card__header),
+  .notice-shell :deep(.el-card__body) {
+    padding: 18px;
+  }
+
+  .page-header,
+  .toolbar-panel {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .toolbar :deep(.el-select) {
+    width: 100% !important;
+  }
+
+  .pagination {
+    justify-content: center;
+    overflow-x: auto;
+  }
 }
 </style>
