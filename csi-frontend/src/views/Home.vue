@@ -4,9 +4,9 @@
       <div>
         <span class="cs-kicker">今日工作台</span>
         <h1 class="cs-heading">今天需要什么？</h1>
-        <p class="cs-subtitle">快速进入下单、接单、通告和社区内容。</p>
+        <p class="cs-subtitle">快速进入下单、订单、通告和社区内容。</p>
         <div class="hero-actions">
-          <el-button type="primary" size="large" @click="goPublishDemand">发布需求</el-button>
+          <el-button type="primary" size="large" @click="goPublishDemand">立即下单</el-button>
           <el-button size="large" plain @click="goMyOrders">查看订单</el-button>
         </div>
       </div>
@@ -20,7 +20,7 @@
           <strong>{{ orderStats.pending }}</strong>
         </div>
         <div>
-          <span>进行中</span>
+          <span>配送中</span>
           <strong>{{ orderStats.processing }}</strong>
         </div>
       </div>
@@ -196,7 +196,7 @@ onMounted(async () => {
 
 const goPublishDemand = async () => {
   if (!userStore.isLoggedIn) {
-    const allowed = await requireLoginAction('注册后即可发布需求并查看处理进度')
+    const allowed = await requireLoginAction('注册后即可下单并查看处理进度')
     if (!allowed) return
   }
   router.push('/campus-services')
@@ -543,4 +543,9 @@ const priorityType = (priority?: number) => {
     grid-template-columns: 1fr;
   }
 }
+
+/* v4 interaction polish */
+.card, .service-card { transition: transform .2s ease, box-shadow .2s ease; }
+.card:hover, .service-card:hover { transform: translateY(-3px); }
+.empty-tip { padding: 40px; text-align:center; }
 </style>
