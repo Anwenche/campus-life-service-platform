@@ -33,8 +33,41 @@ class GeoDistanceServiceTests {
   }
 
   @Test
-  void invalidCoordinateThrowsException() {
-    assertThrows(IllegalArgumentException.class,
+  void distanceIsSymmetric() {
+    double forward = geoDistanceService.haversineMeters(20.060021, 110.331190, 20.080021, 110.351190);
+    double backward = geoDistanceService.haversineMeters(20.080021, 110.351190, 20.060021, 110.331190);
+
+    assertEquals(forward, backward, 0.01);
+  }
+
+  @Test
+  void equatorLongitudeDifferenceProducesExpectedApproximation() {
+    double distance = geoDistanceService.haversineMeters(0.0, 0.0, 0.0, 1.0);
+
+    assertEquals(111_195, distance, 200);
+  }
+
+  @Test
+  void nullCoordinateThrowsException() {
+    IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+      () -> geoDistanceService.haversineMeters(null, 110.331190, 20.060021, 110.331190));
+
+    assertEquals("经纬度不能为空", exception.getMessage());
+  }
+
+  @Test
+  void invalidLatitudeThrowsException() {
+    IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
       () -> geoDistanceService.haversineMeters(120.0, 110.331190, 20.060021, 110.331190));
+
+    assertEquals("纬度范围不合法", exception.getMessage());
+  }
+
+  @Test
+  void invalidLongitudeThrowsException() {
+    IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+      () -> geoDistanceService.haversineMeters(20.060021, 200.0, 20.060021, 110.331190));
+
+    assertEquals("经度范围不合法", exception.getMessage());
   }
 }
