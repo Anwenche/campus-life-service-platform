@@ -61,15 +61,23 @@
         </div>
       </template>
 
-      <el-row :gutter="16" v-loading="serviceLoading">
+      <el-empty
+        v-if="!serviceLoading && !services.length"
+        description="暂无匹配服务，换个关键词试试"
+        class="service-empty"
+      />
+      <el-row v-else :gutter="16" v-loading="serviceLoading" class="service-grid">
         <el-col v-for="service in services" :key="service.id" :xs="24" :sm="12" :lg="8">
           <div class="service-card">
-            <img :src="serviceCoverImage(service.coverImage)" :alt="service.name" @error="handleServiceImageError" />
+            <div class="service-cover">
+              <img :src="serviceCoverImage(service.coverImage)" :alt="service.name" @error="handleServiceImageError" />
+              <el-tag class="cover-tag" effect="dark">{{ service.category }}</el-tag>
+            </div>
             <div class="service-body">
               <div class="service-top">
                 <div>
                   <div class="service-name">{{ service.name }}</div>
-                  <el-tag size="small">{{ service.category }}</el-tag>
+                  <el-tag size="small" round>{{ service.category }}</el-tag>
                 </div>
                 <div class="price">￥{{ Number(service.basePrice || 0).toFixed(2) }}</div>
               </div>
@@ -597,11 +605,36 @@ onMounted(async () => {
   transform: translateY(-2px);
 }
 
+.service-cover {
+  position: relative;
+  overflow: hidden;
+}
+
 .service-card img {
   aspect-ratio: 16 / 9;
   display: block;
   object-fit: cover;
   width: 100%;
+  transition: transform 260ms ease;
+}
+
+.service-card:hover img {
+  transform: scale(1.04);
+}
+
+.cover-tag {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  backdrop-filter: blur(4px);
+}
+
+.service-empty {
+  padding: 48px 0;
+}
+
+.service-grid {
+  min-height: 180px;
 }
 
 .service-body {
@@ -632,8 +665,13 @@ onMounted(async () => {
 }
 
 .service-actions {
+  display: flex;
   flex-wrap: wrap;
   gap: var(--cs-space-2);
+}
+
+.service-actions :deep(.el-button) {
+  border-radius: 10px;
 }
 
 .service-meta {
